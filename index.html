@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LaunchHive — Where Startups Take Flight</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --gold:#c9a96e;--gold-light:#e8c98a;--gold-dim:rgba(201,169,110,.28);
+  --white:#f5f0e8;--white-dim:rgba(245,240,232,.55);--white-faint:rgba(245,240,232,.1);
+  --black:#070707;--dark:#0c0c10;
+}
+html{scroll-behavior:smooth;scroll-snap-type:y mandatory;}
+body{width:100%;background:var(--black);font-family:'Montserrat',sans-serif;color:var(--white);overflow-x:hidden;cursor:none;}
+
+/* ── CURSOR ── */
+#cur{position:fixed;width:10px;height:10px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .25s,height .25s,opacity .2s;mix-blend-mode:difference;}
+#cur-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(201,169,110,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .1s;}
+body.h #cur{width:18px;height:18px;}
+body.h #cur-ring{width:50px;height:50px;border-color:rgba(201,169,110,.7);}
+
+/* ── SCROLL PROGRESS ── */
+#progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold-light));z-index:999;width:0%;transition:width .1s;}
+
+/* ── SECTION BASE ── */
+section{position:relative;width:100%;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;scroll-snap-align:start;overflow:hidden;}
+
+/* ── GRAIN ── */
+.grain{position:absolute;inset:0;z-index:2;opacity:.032;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:192px;animation:gr .12s steps(1) infinite;pointer-events:none;}
+@keyframes gr{0%{background-position:0 0}25%{background-position:-30px 15px}50%{background-position:12px -22px}75%{background-position:-18px -10px}}
+
+/* ── CORNERS ── */
+.corners .c{position:absolute;width:26px;height:26px;z-index:6;pointer-events:none;}
+.corners .tl{top:18px;left:18px;border-top:1px solid var(--gold-dim);border-left:1px solid var(--gold-dim);}
+.corners .tr{top:18px;right:18px;border-top:1px solid var(--gold-dim);border-right:1px solid var(--gold-dim);}
+.corners .bl{bottom:18px;left:18px;border-bottom:1px solid var(--gold-dim);border-left:1px solid var(--gold-dim);}
+.corners .br{bottom:18px;right:18px;border-bottom:1px solid var(--gold-dim);border-right:1px solid var(--gold-dim);}
+
+/* ── SCANLINES ── */
+.scan{position:absolute;inset:0;z-index:3;background:repeating-linear-gradient(to bottom,transparent 0,transparent 2px,rgba(0,0,0,.022) 2px,rgba(0,0,0,.022) 4px);pointer-events:none;}
+
+/* ── NAV ── */
+#nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:26px 52px;transition:background .5s,backdrop-filter .5s;}
+#nav.scrolled{background:rgba(7,7,7,.75);backdrop-filter:blur(12px);}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;letter-spacing:.25em;color:var(--white);text-transform:uppercase;}
+.nav-logo em{color:var(--gold);font-style:normal;}
+.nav-links{display:flex;gap:34px;list-style:none;}
+.nav-links a{font-size:10px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--white-dim);text-decoration:none;transition:color .3s;position:relative;}
+.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--gold);transition:width .35s cubic-bezier(.22,1,.36,1);}
+.nav-links a:hover{color:var(--white);}
+.nav-links a:hover::after{width:100%;}
+.nav-cta{font-size:10px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);padding:10px 22px;background:transparent;cursor:pointer;transition:all .35s;font-family:'Montserrat',sans-serif;}
+.nav-cta:hover{background:var(--gold);color:var(--black);}
+
+/* ══════════════════════════════
+   SECTION 1 — HERO (VIDEO BG)
+══════════════════════════════ */
+#hero{scroll-snap-align:start;}
+#hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(.45) saturate(.72);}
+.ov-vig{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at center,transparent 25%,rgba(7,7,7,.75) 100%);}
+.ov-bot{position:absolute;bottom:0;left:0;right:0;z-index:1;height:45%;background:linear-gradient(to top,rgba(7,7,7,.95),transparent);}
+.ov-top{position:absolute;top:0;left:0;right:0;z-index:1;height:22%;background:linear-gradient(to bottom,rgba(7,7,7,.62),transparent);}
+.ov-grade{position:absolute;inset:0;z-index:1;background:linear-gradient(160deg,rgba(201,169,110,.04),rgba(7,7,7,0) 50%,rgba(120,80,20,.07));}
+
+.hero-content{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;text-align:center;max-width:920px;padding:0 24px;}
+.eyebrow{display:flex;align-items:center;gap:14px;margin-bottom:28px;opacity:0;animation:fadeUp 1s cubic-bezier(.22,1,.36,1) .5s forwards;}
+.eyebrow-line{width:36px;height:1px;background:var(--gold);}
+.eyebrow-txt{font-size:10px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);}
+.headline{font-family:'Cormorant Garamond',serif;font-size:clamp(52px,8.5vw,108px);font-weight:300;line-height:.9;color:var(--white);letter-spacing:-.01em;}
+.headline .l1{display:block;opacity:0;animation:fadeUp 1s cubic-bezier(.22,1,.36,1) .65s forwards;}
+.headline .l2{display:block;font-style:italic;color:var(--gold-light);opacity:0;animation:fadeUp 1s cubic-bezier(.22,1,.36,1) .8s forwards;}
+.headline .l3{display:block;opacity:0;animation:fadeUp 1s cubic-bezier(.22,1,.36,1) .95s forwards;}
+.rule{width:1px;height:46px;background:linear-gradient(to bottom,var(--gold-dim),transparent);margin:28px auto;opacity:0;animation:fadeUp 1s cubic-bezier(.22,1,.36,1) 1.1s forwards;}
+.subtext{font-size:11.5px;font-weight:300;letter-spacing:.18em;line-height:2;color:var(--white-dim);max-width:440px;text-transform:uppercase;opacity:0;animation:fadeUp 1s cubic-bezier(.22,1,.36,1) 1.25s forwards;}
+.cta-group{display:flex;align-items:center;gap:24px;margin-top:42px;opacity:0;animation:fadeUp 1s cubic-bezier(.22,1,.36,1) 1.4s forwards;}
+.btn-gold{font-family:'Montserrat',sans-serif;font-size:10px;font-weight:500;letter-spacing:.25em;text-transform:uppercase;padding:15px 38px;background:var(--gold);color:var(--black);border:none;cursor:pointer;position:relative;overflow:hidden;transition:all .4s;}
+.btn-gold::before{content:'';position:absolute;inset:0;background:var(--white);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.22,1,.36,1);z-index:0;}
+.btn-gold:hover::before{transform:scaleX(1);}
+.btn-gold span{position:relative;z-index:1;}
+.btn-ghost{font-family:'Montserrat',sans-serif;font-size:10px;font-weight:500;letter-spacing:.25em;text-transform:uppercase;padding:15px 38px;background:transparent;color:var(--white-dim);border:1px solid rgba(245,240,232,.2);cursor:pointer;transition:all .35s;}
+.btn-ghost:hover{color:var(--white);border-color:rgba(245,240,232,.5);}
+.hero-bottom{position:absolute;bottom:0;left:0;right:0;z-index:6;display:flex;align-items:flex-end;justify-content:space-between;padding:28px 52px;opacity:0;animation:fadeUp 1.2s cubic-bezier(.22,1,.36,1) 1.55s forwards;}
+.scroll-col{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.scroll-lbl{font-size:8px;font-weight:500;letter-spacing:.35em;text-transform:uppercase;color:rgba(245,240,232,.3);writing-mode:vertical-lr;transform:rotate(180deg);}
+.scroll-line{width:1px;height:50px;background:linear-gradient(to bottom,transparent,var(--gold-dim));position:relative;overflow:hidden;}
+.scroll-line::after{content:'';position:absolute;top:-100%;left:0;width:1px;height:100%;background:var(--gold);animation:drop 2.2s ease-in-out infinite;}
+@keyframes drop{0%{top:-100%;opacity:0}20%{opacity:1}100%{top:100%;opacity:0}}
+.stats{display:flex;gap:40px;}
+.stat-item{text-align:right;}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:var(--white);line-height:1;letter-spacing:-.02em;}
+.stat-lbl{font-size:8px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:rgba(245,240,232,.32);margin-top:4px;}
+.social-col{display:flex;flex-direction:column;gap:16px;align-items:center;}
+.soc-line{width:1px;height:32px;background:var(--gold-dim);}
+.soc-a{font-size:9px;font-weight:500;letter-spacing:.15em;color:rgba(245,240,232,.32);text-decoration:none;text-transform:uppercase;writing-mode:vertical-lr;transition:color .3s;}
+.soc-a:hover{color:var(--gold);}
+
+/* ══════════════════════════════
+   SECTION 2 — ABOUT US
+══════════════════════════════ */
+#about{background:var(--dark);}
+.about-inner{position:relative;z-index:4;width:min(1100px,90vw);display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;padding:100px 0;}
+.about-left .sec-label{font-size:9px;font-weight:500;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:18px;}
+.about-left h2{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,5vw,68px);font-weight:300;line-height:.95;color:var(--white);}
+.about-left h2 em{font-style:italic;color:var(--gold-light);}
+.about-left p{font-size:13.5px;font-weight:300;line-height:2;color:var(--white-dim);margin-top:22px;max-width:440px;}
+.about-cards{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:38px;}
+.acard{padding:22px 20px;background:rgba(201,169,110,.06);border:1px solid rgba(201,169,110,.1);transition:all .4s;cursor:default;}
+.acard:hover{background:rgba(201,169,110,.12);border-color:rgba(201,169,110,.28);transform:translateY(-3px);}
+.acard-icon{font-size:22px;margin-bottom:10px;}
+.acard-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--white);margin-bottom:5px;}
+.acard-desc{font-size:11px;font-weight:300;line-height:1.75;color:var(--white-dim);}
+.about-right{position:relative;}
+.about-visual{width:100%;aspect-ratio:4/5;background:linear-gradient(145deg,#1a1206,#0d0a18);border:1px solid rgba(201,169,110,.12);position:relative;overflow:hidden;}
+.about-visual-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;}
+.av-line{width:1px;height:60px;background:linear-gradient(to bottom,transparent,var(--gold-dim),transparent);}
+.av-hex{width:80px;height:80px;border:1px solid var(--gold-dim);transform:rotate(45deg);display:flex;align-items:center;justify-content:center;position:relative;}
+.av-hex::before{content:'🐝';font-size:28px;transform:rotate(-45deg);display:block;}
+.av-txt{font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:.25em;color:var(--gold);text-transform:uppercase;}
+.av-stat{text-align:center;}
+.av-stat-n{font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:300;color:var(--white);line-height:1;}
+.av-stat-l{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(245,240,232,.35);margin-top:4px;}
+.about-deco{position:absolute;top:-20px;right:-20px;width:140px;height:140px;border:1px solid rgba(201,169,110,.08);transform:rotate(12deg);}
+
+/* ══════════════════════════════
+   SECTION 3 — SERVICES
+══════════════════════════════ */
+#services{background:#09090d;}
+.services-inner{position:relative;z-index:4;width:min(1160px,92vw);padding:100px 0;}
+.sec-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:52px;}
+.sec-label{font-size:9px;font-weight:500;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,4.5vw,60px);font-weight:300;color:var(--white);line-height:.95;}
+.sec-title em{font-style:italic;color:var(--gold-light);}
+.sec-count{font-family:'Cormorant Garamond',serif;font-size:72px;font-weight:300;color:rgba(201,169,110,.12);line-height:1;}
+.svc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;}
+.svc-card{padding:28px 22px 26px;background:rgba(245,240,232,.025);border:1px solid rgba(201,169,110,.08);transition:all .4s cubic-bezier(.22,1,.36,1);cursor:default;position:relative;overflow:hidden;}
+.svc-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold-light));transform:scaleX(0);transition:transform .4s;}
+.svc-card:hover{background:rgba(201,169,110,.08);border-color:rgba(201,169,110,.22);transform:translateY(-6px);}
+.svc-card:hover::after{transform:scaleX(1);}
+.svc-n{font-family:'Cormorant Garamond',serif;font-size:11px;color:rgba(201,169,110,.3);letter-spacing:.2em;margin-bottom:14px;}
+.svc-icon{font-size:26px;display:block;margin-bottom:12px;line-height:1;}
+.svc-name{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--white);margin-bottom:8px;}
+.svc-desc{font-size:11px;font-weight:300;line-height:1.8;color:rgba(245,240,232,.45);}
+
+/* ══════════════════════════════
+   SECTION 4 — PROJECTS
+══════════════════════════════ */
+#projects{background:var(--dark);}
+.projects-inner{position:relative;z-index:4;width:min(1200px,93vw);padding:100px 0;}
+.proj-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px;}
+.proj-tag{font-size:9px;font-weight:500;letter-spacing:.3em;color:rgba(245,240,232,.28);}
+.proj-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.proj-card{border-radius:6px;position:relative;overflow:hidden;aspect-ratio:3/4.2;cursor:pointer;box-shadow:0 12px 44px rgba(0,0,0,.6);transition:transform .55s cubic-bezier(.22,1,.36,1),box-shadow .55s;}
+.proj-card:hover{transform:translateY(-10px) scale(1.02);box-shadow:0 28px 70px rgba(0,0,0,.7);}
+.proj-bg{position:absolute;inset:0;transition:transform .8s cubic-bezier(.22,1,.36,1);}
+.proj-card:hover .proj-bg{transform:scale(1.09);}
+.proj-ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.04) 0%,rgba(7,7,7,.35) 40%,rgba(7,7,7,.96) 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:16px 14px 14px;}
+.proj-num{position:absolute;top:12px;left:12px;font-family:'Cormorant Garamond',serif;font-size:10px;color:rgba(245,240,232,.5);letter-spacing:.2em;background:rgba(0,0,0,.3);padding:3px 8px;border-radius:20px;backdrop-filter:blur(4px);}
+.proj-arr{position:absolute;top:12px;right:12px;width:28px;height:28px;border:1px solid rgba(245,240,232,.25);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--white);border-radius:50%;opacity:0;transform:translateY(-5px) rotate(-45deg);transition:all .4s;}
+.proj-card:hover .proj-arr{opacity:1;transform:translateY(0) rotate(0);}
+.proj-tag2{font-size:8px;font-weight:500;letter-spacing:.28em;color:var(--gold);text-transform:uppercase;margin-bottom:5px;}
+.proj-name{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--white);line-height:1.2;margin-bottom:5px;}
+.proj-desc{font-size:10px;line-height:1.65;color:rgba(245,240,232,.68);opacity:0;transform:translateY(7px);transition:all .4s .1s;}
+.proj-card:hover .proj-desc{opacity:1;transform:translateY(0);}
+.g1{background:linear-gradient(145deg,#b45309,#78350f,#1c0a02);}
+.g2{background:linear-gradient(145deg,#6d28d9,#4c1d95,#1a0a2e);}
+.g3{background:linear-gradient(145deg,#065f46,#064e3b,#022c22);}
+.g4{background:linear-gradient(145deg,#1e3a8a,#1e40af,#0f172a);}
+.g5{background:linear-gradient(145deg,#9d174d,#831843,#1f0515);}
+.g6{background:linear-gradient(145deg,#92400e,#78350f,#1c1103);}
+.g7{background:linear-gradient(145deg,#14532d,#166534,#052e16);}
+
+/* ══════════════════════════════
+   SECTION 5 — CONTACT BUILDING
+══════════════════════════════ */
+#contact{background:#06060a;}
+.contact-inner{position:relative;z-index:4;width:min(1100px,90vw);display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;padding:100px 0;}
+.contact-left .sec-label{font-size:9px;font-weight:500;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:18px;}
+.contact-left h2{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,4.8vw,64px);font-weight:300;line-height:.95;color:var(--white);}
+.contact-left h2 em{font-style:italic;color:var(--gold-light);}
+.contact-left p{font-size:13px;font-weight:300;line-height:2;color:var(--white-dim);margin-top:22px;}
+.contact-details{margin-top:32px;display:flex;flex-direction:column;gap:12px;}
+.cd-row{display:flex;align-items:center;gap:14px;}
+.cd-icon{width:36px;height:36px;border:1px solid var(--gold-dim);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.cd-text a{font-size:12px;font-weight:400;letter-spacing:.05em;color:var(--white-dim);text-decoration:none;transition:color .3s;cursor:pointer;}
+.cd-text a:hover{color:var(--gold);}
+.cd-sub{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,240,232,.25);margin-top:2px;}
+/* Form */
+.cf{display:flex;flex-direction:column;gap:2px;}
+.cfd{position:relative;border:1px solid rgba(201,169,110,.15);background:rgba(201,169,110,.04);transition:all .3s;backdrop-filter:blur(4px);}
+.cfd:focus-within{border-color:rgba(201,169,110,.5);background:rgba(201,169,110,.08);}
+.cfd input,.cfd textarea,.cfd select{width:100%;padding:16px 16px 8px;background:transparent;border:none;outline:none;color:var(--white);font-family:'Montserrat',sans-serif;font-size:13px;resize:none;}
+.cfd input::placeholder,.cfd textarea::placeholder{color:transparent;}
+.cfd textarea{min-height:90px;}
+.cfd label{position:absolute;top:15px;left:16px;font-size:9px;letter-spacing:.2em;color:rgba(245,240,232,.28);pointer-events:none;transition:all .25s;text-transform:uppercase;font-weight:500;}
+.cfd input:focus~label,.cfd input:not(:placeholder-shown)~label,.cfd textarea:focus~label,.cfd textarea:not(:placeholder-shown)~label{top:5px;font-size:7px;color:var(--gold);letter-spacing:.12em;}
+.cfd select{color:var(--white-dim);font-size:11px;letter-spacing:.1em;cursor:pointer;-webkit-appearance:none;}
+.cfd select option{background:#0c0c10;color:var(--white);}
+.submit-btn{margin-top:14px;padding:16px 32px;background:transparent;border:1px solid var(--gold-dim);font-family:'Montserrat',sans-serif;font-size:10px;font-weight:500;letter-spacing:.3em;color:var(--gold);cursor:pointer;text-transform:uppercase;position:relative;overflow:hidden;transition:all .4s;width:100%;}
+.submit-btn::before{content:'';position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.22,1,.36,1);z-index:0;}
+.submit-btn:hover::before{transform:scaleX(1);}
+.submit-btn span{position:relative;z-index:1;transition:color .4s;}
+.submit-btn:hover span{color:var(--black);}
+/* Deco building lines */
+.bldg-deco{position:absolute;right:0;top:0;bottom:0;width:3px;z-index:3;}
+.bldg-deco::before,.bldg-deco::after{content:'';position:absolute;left:0;width:1px;background:var(--gold-dim);}
+.bldg-deco::before{top:0;height:40%;}
+.bldg-deco::after{bottom:0;height:40%;}
+/* Background building silhouette */
+.contact-bg-city{position:absolute;bottom:0;left:0;right:0;height:55%;z-index:1;opacity:.06;}
+.contact-bg-city svg{width:100%;height:100%;}
+
+/* ══════════════════════════════
+   SECTION 6 — CLOUD ENDING (THREE.JS)
+══════════════════════════════ */
+#ending{background:#020208;position:relative;}
+#cloud-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;}
+.ending-content{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px;opacity:0;transition:opacity 1.5s;}
+.ending-content.visible{opacity:1;}
+.ending-eyebrow{font-size:9px;font-weight:500;letter-spacing:.5em;text-transform:uppercase;color:rgba(201,169,110,.5);margin-bottom:24px;}
+.ending-title{font-family:'Cormorant Garamond',serif;font-size:clamp(52px,9vw,118px);font-weight:300;line-height:.9;color:var(--white);}
+.ending-title em{font-style:italic;color:var(--gold-light);}
+.ending-line{width:80px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:30px auto;}
+.ending-sub{font-size:12px;font-weight:300;letter-spacing:.22em;color:var(--white-dim);text-transform:uppercase;line-height:2;}
+.ending-contact{display:flex;gap:20px;justify-content:center;margin-top:32px;flex-wrap:wrap;}
+.ec-btn{padding:11px 24px;border:1px solid rgba(201,169,110,.22);font-family:'Montserrat',sans-serif;font-size:10px;font-weight:500;letter-spacing:.18em;color:rgba(245,240,232,.6);text-transform:uppercase;text-decoration:none;transition:all .35s;backdrop-filter:blur(6px);background:rgba(201,169,110,.05);cursor:pointer;}
+.ec-btn:hover{border-color:var(--gold);color:var(--gold);background:rgba(201,169,110,.1);}
+.ending-badges{display:flex;gap:14px;justify-content:center;margin-top:24px;flex-wrap:wrap;}
+.eb{padding:7px 18px;border:1px solid rgba(245,240,232,.08);font-size:9px;letter-spacing:.2em;color:rgba(245,240,232,.3);text-transform:uppercase;background:rgba(245,240,232,.02);}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+
+/* REVEAL ON SCROLL */
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1);}
+.reveal.in{opacity:1;transform:translateY(0);}
+.reveal-d1{transition-delay:.1s}
+.reveal-d2{transition-delay:.2s}
+.reveal-d3{transition-delay:.3s}
+.reveal-d4{transition-delay:.4s}
+.reveal-d5{transition-delay:.5s}
+.reveal-d6{transition-delay:.6s}
+.reveal-d7{transition-delay:.7s}
+
+/* DIVIDER */
+.gold-divider{width:60px;height:1px;background:var(--gold);margin:0 auto 48px;}
+
+@media(max-width:900px){
+  .about-inner,.contact-inner{grid-template-columns:1fr;gap:40px;}
+  .svc-grid,.proj-grid{grid-template-columns:repeat(2,1fr);}
+  .about-right{display:none;}
+  #nav .nav-links{display:none;}
+}
+@media(max-width:560px){
+  .svc-grid,.proj-grid{grid-template-columns:1fr 1fr;}
+  .hero-bottom{padding:18px 20px;}
+  .stats{gap:20px;}
+  #nav{padding:18px 22px;}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cur"></div><div id="cur-ring"></div>
+<div id="progress"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">Launch<em>Hive</em></div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Start a Project</button>
+</nav>
+
+<!-- ══ SECTION 1: HERO ══ -->
+<section id="hero">
+  <video autoplay loop muted playsinline>
+    <source src="https://res.cloudinary.com/dfonotyfb/video/upload/v1775585556/dds3_1_rqhg7x.mp4" type="video/mp4"/>
+  </video>
+  <div class="ov-vig"></div>
+  <div class="ov-bot"></div>
+  <div class="ov-top"></div>
+  <div class="ov-grade"></div>
+  <div class="grain"></div>
+  <div class="scan"></div>
+  <div class="corners"><div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div></div>
+
+  <div class="hero-content">
+    <div class="eyebrow">
+      <div class="eyebrow-line"></div>
+      <span class="eyebrow-txt">Student-driven startup studio</span>
+      <div class="eyebrow-line"></div>
+    </div>
+    <h1 class="headline">
+      <span class="l1">Where Startups</span>
+      <span class="l2">Take Flight</span>
+      <span class="l3">With LaunchHive</span>
+    </h1>
+    <div class="rule"></div>
+    <p class="subtext">Strategy · Design · Technology · Traction<br/>Zero to launch, built with passion</p>
+    <div class="cta-group">
+      <button class="btn-gold" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})"><span>View Our Work</span></button>
+      <button class="btn-ghost" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">Our Story</button>
+    </div>
+  </div>
+
+  <div class="hero-bottom">
+    <div class="scroll-col">
+      <div class="scroll-line"></div>
+      <span class="scroll-lbl">Scroll</span>
+    </div>
+    <div class="stats">
+      <div class="stat-item"><div class="stat-num">7+</div><div class="stat-lbl">Projects Shipped</div></div>
+      <div class="stat-item"><div class="stat-num">8</div><div class="stat-lbl">Services Offered</div></div>
+      <div class="stat-item"><div class="stat-num">100%</div><div class="stat-lbl">Built with Passion</div></div>
+    </div>
+    <div class="social-col">
+      <div class="soc-line"></div>
+      <a href="mailto:launchhive006@gmail.com" class="soc-a">Mail</a>
+      <a href="tel:+918939911795" class="soc-a">Call</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SECTION 2: ABOUT US ══ -->
+<section id="about" style="background:var(--dark);min-height:100vh;">
+  <div class="about-inner">
+    <div class="about-left">
+      <p class="sec-label reveal">// About Us</p>
+      <h2 class="reveal reveal-d1">We Are<br/><em>LaunchHive</em></h2>
+      <p class="reveal reveal-d2">A student-driven startup studio born in Tamil Nadu. We transform raw ideas into powerful digital realities — web platforms, mobile applications, brand identities, and everything in between. We believe great products can come from anywhere, and we are proof of that.</p>
+      <div class="about-cards reveal reveal-d3">
+        <div class="acard"><div class="acard-icon">🚀</div><div class="acard-title">Vision</div><div class="acard-desc">Student-led innovation that competes with the world</div></div>
+        <div class="acard"><div class="acard-icon">💡</div><div class="acard-title">Mission</div><div class="acard-desc">Build real products that solve real problems</div></div>
+        <div class="acard"><div class="acard-icon">🌍</div><div class="acard-title">Impact</div><div class="acard-desc">7 live projects across 6 different domains</div></div>
+        <div class="acard"><div class="acard-icon">🤝</div><div class="acard-title">Team</div><div class="acard-desc">Designers, developers, and dreamers united</div></div>
+      </div>
+    </div>
+    <div class="about-right reveal reveal-d4">
+      <div class="about-deco"></div>
+      <div class="about-visual">
+        <div class="about-visual-inner">
+          <div class="av-txt">Est. 2024</div>
+          <div class="av-line"></div>
+          <div class="av-hex"></div>
+          <div class="av-line"></div>
+          <div class="av-stat">
+            <div class="av-stat-n">7</div>
+            <div class="av-stat-l">Real World Projects</div>
+          </div>
+          <div class="av-line"></div>
+          <div class="av-txt" style="font-size:11px;letter-spacing:.35em;">launchhive.studio</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="grain"></div>
+</section>
+
+<!-- ══ SECTION 3: SERVICES ══ -->
+<section id="services" style="background:#09090d;min-height:100vh;">
+  <div class="services-inner">
+    <div class="sec-header">
+      <div>
+        <p class="sec-label reveal">// What We Do</p>
+        <h2 class="sec-title reveal reveal-d1">Our <em>Services</em></h2>
+      </div>
+      <div class="sec-count reveal reveal-d2">08</div>
+    </div>
+    <div class="svc-grid">
+      <div class="svc-card reveal reveal-d1"><div class="svc-n">01</div><span class="svc-icon">🌐</span><div class="svc-name">Web Development</div><div class="svc-desc">Responsive, blazing-fast websites crafted for modern browsers and real business results.</div></div>
+      <div class="svc-card reveal reveal-d2"><div class="svc-n">02</div><span class="svc-icon">📱</span><div class="svc-name">App Development</div><div class="svc-desc">Cross-platform mobile apps — from concept to App Store &amp; Play Store.</div></div>
+      <div class="svc-card reveal reveal-d3"><div class="svc-n">03</div><span class="svc-icon">🎨</span><div class="svc-name">UI/UX Designing</div><div class="svc-desc">User-first design. Wireframes, prototypes, and pixel-perfect flows that convert.</div></div>
+      <div class="svc-card reveal reveal-d4"><div class="svc-n">04</div><span class="svc-icon">🖼️</span><div class="svc-name">Logo Designing</div><div class="svc-desc">Brand identity that speaks volumes before a single word is said.</div></div>
+      <div class="svc-card reveal reveal-d1"><div class="svc-n">05</div><span class="svc-icon">⚡</span><div class="svc-name">Frontend Dev</div><div class="svc-desc">Buttery-smooth interfaces. React, Vue, Next.js — delivered with precision.</div></div>
+      <div class="svc-card reveal reveal-d2"><div class="svc-n">06</div><span class="svc-icon">🔧</span><div class="svc-name">Backend Dev</div><div class="svc-desc">Secure APIs, scalable databases, and cloud-ready infrastructure built to last.</div></div>
+      <div class="svc-card reveal reveal-d3"><div class="svc-n">07</div><span class="svc-icon">🖌️</span><div class="svc-name">Poster Making</div><div class="svc-desc">Eye-catching visual content for events, campaigns and brand stories.</div></div>
+      <div class="svc-card reveal reveal-d4"><div class="svc-n">08</div><span class="svc-icon">🤝</span><div class="svc-name">Studio Partners</div><div class="svc-desc">We co-build startups, take equity, and grow alongside your vision.</div></div>
+    </div>
+  </div>
+  <div class="grain"></div>
+</section>
+
+<!-- ══ SECTION 4: PROJECTS ══ -->
+<section id="projects" style="background:var(--dark);min-height:100vh;">
+  <div class="projects-inner">
+    <div class="proj-header">
+      <div>
+        <p class="sec-label reveal">// Our Work</p>
+        <h2 class="sec-title reveal reveal-d1"><em>Real World</em> Projects</h2>
+      </div>
+      <div class="proj-tag reveal reveal-d2">7 launched →</div>
+    </div>
+    <div class="proj-grid">
+      <div class="proj-card reveal reveal-d1" onclick="window.open('mailto:launchhive006@gmail.com?subject=Enquiry: Foodora','_blank')">
+        <div class="proj-bg g1"></div>
+        <div class="proj-ov">
+          <div class="proj-num">01</div>
+          <div class="proj-arr">↗</div>
+          <div class="proj-tag2">Food Tech</div>
+          <div class="proj-name">Foodora</div>
+          <div class="proj-desc">A food donation app connecting surplus food with people in need. Real-time tracking &amp; NGO partnerships.</div>
+        </div>
+      </div>
+      <div class="proj-card reveal reveal-d2" onclick="window.open('mailto:launchhive006@gmail.com?subject=Enquiry: Pocket Money Manager','_blank')">
+        <div class="proj-bg g2"></div>
+        <div class="proj-ov">
+          <div class="proj-num">02</div>
+          <div class="proj-arr">↗</div>
+          <div class="proj-tag2">Fintech</div>
+          <div class="proj-name">Pocket Money Manager</div>
+          <div class="proj-desc">Smart budgeting for students. Track spending, set savings goals with visual insights.</div>
+        </div>
+      </div>
+      <div class="proj-card reveal reveal-d3" onclick="window.open('mailto:launchhive006@gmail.com?subject=Enquiry: Next Gen Study Pro','_blank')">
+        <div class="proj-bg g3"></div>
+        <div class="proj-ov">
+          <div class="proj-num">03</div>
+          <div class="proj-arr">↗</div>
+          <div class="proj-tag2">EdTech</div>
+          <div class="proj-name">Next Gen Study Pro</div>
+          <div class="proj-desc">Connect with friends &amp; study together virtually. Shared rooms, video sync, collaborative notes.</div>
+        </div>
+      </div>
+      <div class="proj-card reveal reveal-d4" onclick="window.open('mailto:launchhive006@gmail.com?subject=Enquiry: Bank Loan Analysis','_blank')">
+        <div class="proj-bg g4"></div>
+        <div class="proj-ov">
+          <div class="proj-num">04</div>
+          <div class="proj-arr">↗</div>
+          <div class="proj-tag2">Finance</div>
+          <div class="proj-name">Bank Loan Analysis</div>
+          <div class="proj-desc">AI-powered loan eligibility checker. Analyse credit, compare banks and decide smarter.</div>
+        </div>
+      </div>
+      <div class="proj-card reveal reveal-d5" onclick="window.open('mailto:launchhive006@gmail.com?subject=Enquiry: Cyber Bully Detector','_blank')">
+        <div class="proj-bg g5"></div>
+        <div class="proj-ov">
+          <div class="proj-num">05</div>
+          <div class="proj-arr">↗</div>
+          <div class="proj-tag2">Safety</div>
+          <div class="proj-name">Cyber Bully Detector</div>
+          <div class="proj-desc">ML-based platform detecting online harassment in real-time — protecting students &amp; teens.</div>
+        </div>
+      </div>
+      <div class="proj-card reveal reveal-d6" onclick="window.open('mailto:launchhive006@gmail.com?subject=Enquiry: Student Complaint Portal','_blank')">
+        <div class="proj-bg g6"></div>
+        <div class="proj-ov">
+          <div class="proj-num">06</div>
+          <div class="proj-arr">↗</div>
+          <div class="proj-tag2">EduTech</div>
+          <div class="proj-name">Student Complaint Portal</div>
+          <div class="proj-desc">Transparent complaint management. Track, escalate and resolve issues at institutions fast.</div>
+        </div>
+      </div>
+      <div class="proj-card reveal reveal-d7" onclick="window.open('mailto:launchhive006@gmail.com?subject=Enquiry: Food Delivery App','_blank')">
+        <div class="proj-bg g7"></div>
+        <div class="proj-ov">
+          <div class="proj-num">07</div>
+          <div class="proj-arr">↗</div>
+          <div class="proj-tag2">Delivery</div>
+          <div class="proj-name">Food Delivery App</div>
+          <div class="proj-desc">Hyperlocal delivery like Swiggy &amp; Zomato. Live GPS, restaurant discovery, smart routing.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="grain"></div>
+</section>
+
+<!-- ══ SECTION 5: CONTACT ══ -->
+<section id="contact" style="background:#06060a;min-height:100vh;">
+  <!-- City silhouette bg -->
+  <div class="contact-bg-city">
+    <svg viewBox="0 0 1400 400" fill="currentColor" color="rgba(201,169,110,1)" preserveAspectRatio="xMidYMax meet">
+      <rect x="0" y="200" width="60" height="200"/><rect x="70" y="150" width="80" height="250"/><rect x="95" y="120" width="20" height="40"/><rect x="160" y="100" width="100" height="300"/><rect x="185" y="70" width="15" height="35"/><rect x="270" y="180" width="70" height="220"/><rect x="350" y="80" width="90" height="320"/><rect x="375" y="50" width="12" height="35"/><rect x="450" y="160" width="60" height="240"/><rect x="520" y="120" width="110" height="280"/><rect x="560" y="90" width="18" height="35"/><rect x="640" y="60" width="120" height="340"/><rect x="680" y="30" width="15" height="35"/><rect x="770" y="140" width="80" height="260"/><rect x="860" y="100" width="95" height="300"/><rect x="890" y="70" width="14" height="35"/><rect x="965" y="180" width="70" height="220"/><rect x="1045" y="90" width="100" height="310"/><rect x="1070" y="60" width="16" height="35"/><rect x="1155" y="150" width="75" height="250"/><rect x="1240" y="110" width="90" height="290"/><rect x="1268" y="80" width="13" height="35"/><rect x="1340" y="170" width="60" height="230"/>
+    </svg>
+  </div>
+  <div class="contact-inner">
+    <div class="contact-left">
+      <p class="sec-label reveal">// Start Your Launch</p>
+      <h2 class="reveal reveal-d1">Let's Build<br/><em>Something</em><br/>Great</h2>
+      <p class="reveal reveal-d2">Ready to take your idea from zero to launched? We would love to hear from you. Drop us a message or reach out directly.</p>
+      <div class="contact-details reveal reveal-d3">
+        <div class="cd-row">
+          <div class="cd-icon">📧</div>
+          <div class="cd-text">
+            <a href="mailto:launchhive006@gmail.com">launchhive006@gmail.com</a>
+            <div class="cd-sub">Email us anytime</div>
+          </div>
+        </div>
+        <div class="cd-row">
+          <div class="cd-icon">📞</div>
+          <div class="cd-text">
+            <a href="tel:+918939911795">+91 89399 11795</a>
+            <div class="cd-sub">Mon – Sat, 10am – 7pm IST</div>
+          </div>
+        </div>
+        <div class="cd-row">
+          <div class="cd-icon">📍</div>
+          <div class="cd-text">
+            <span style="font-size:12px;font-weight:400;color:var(--white-dim)">Tamil Nadu, India</span>
+            <div class="cd-sub">Student-driven, globally minded</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cf reveal reveal-d3">
+      <div class="cfd"><input type="text" placeholder=" " id="i1"><label for="i1">Your Name</label></div>
+      <div class="cfd"><input type="email" placeholder=" " id="i2"><label for="i2">Email Address</label></div>
+      <div class="cfd"><input type="text" placeholder=" " id="i3"><label for="i3">Your Idea in One Line</label></div>
+      <div class="cfd">
+        <select id="i4">
+          <option value="" disabled selected style="color:rgba(245,240,232,.3)">Service Needed</option>
+          <option>Web Development</option>
+          <option>App Development</option>
+          <option>UI/UX Designing</option>
+          <option>Logo Designing</option>
+          <option>Frontend Development</option>
+          <option>Backend Development</option>
+          <option>Poster Making</option>
+          <option>Studio Partnership</option>
+        </select>
+        <label for="i4" style="top:5px;font-size:7px;color:var(--gold);letter-spacing:.12em;">Service Needed</label>
+      </div>
+      <div class="cfd"><textarea placeholder=" " id="i5"></textarea><label for="i5">Tell Us More</label></div>
+      <button class="submit-btn" onclick="submitForm()"><span>Launch Your Idea 🚀</span></button>
+    </div>
+  </div>
+  <div class="grain"></div>
+</section>
+
+<!-- ══ SECTION 6: CLOUD ENDING ══ -->
+<section id="ending" style="min-height:100vh;">
+  <canvas id="cloud-canvas"></canvas>
+  <div class="ending-content" id="endContent">
+    <div class="ending-eyebrow">LaunchHive Studio · Est. 2024</div>
+    <h2 class="ending-title">Thanks For<br/><em>Watching</em></h2>
+    <div class="ending-line"></div>
+    <p class="ending-sub">Where Startups Take Flight<br/>Built with passion from Tamil Nadu</p>
+    <div class="ending-contact">
+      <a href="mailto:launchhive006@gmail.com" class="ec-btn">📧 launchhive006@gmail.com</a>
+      <a href="tel:+918939911795" class="ec-btn">📞 +91 89399 11795</a>
+    </div>
+    <div class="ending-badges">
+      <div class="eb">Web Dev</div>
+      <div class="eb">App Dev</div>
+      <div class="eb">UI/UX</div>
+      <div class="eb">Logo Design</div>
+      <div class="eb">Frontend</div>
+      <div class="eb">Backend</div>
+      <div class="eb">Posters</div>
+    </div>
+  </div>
+  <div class="grain"></div>
+</section>
+
+<!-- THREE.JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ── CURSOR ──
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function ac(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;ring.style.left=rx+'px';ring.style.top=ry+'px';cur.style.left=mx+'px';cur.style.top=my+'px';requestAnimationFrame(ac);})();
+document.querySelectorAll('button,a,.proj-card,.svc-card,.acard,.nav-cta,.ec-btn,.submit-btn').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('h'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('h'));
+});
+
+// ── SCROLL PROGRESS ──
+window.addEventListener('scroll',()=>{
+  const p=window.scrollY/(document.body.scrollHeight-innerHeight);
+  document.getElementById('progress').style.width=(p*100)+'%';
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60);
+});
+
+// ── REVEAL ON SCROLL ──
+const reveals=document.querySelectorAll('.reveal');
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});},{threshold:.12});
+reveals.forEach(r=>obs.observe(r));
+
+// ── FORM SUBMIT ──
+function submitForm(){
+  const n=document.getElementById('i1').value;
+  const e=document.getElementById('i2').value;
+  const idea=document.getElementById('i3').value;
+  const svc=document.getElementById('i4').value;
+  const msg=document.getElementById('i5').value;
+  if(!n||!e){alert('Please fill your name and email.');return;}
+  window.open(`mailto:launchhive006@gmail.com?subject=New Project: ${idea||'LaunchHive Enquiry'}&body=Name: ${n}%0AEmail: ${e}%0AService: ${svc}%0AIdea: ${idea}%0A%0AMessage: ${msg}`,'_blank');
+}
+
+// ── THREE.JS CLOUD SCENE ──
+const canvas=document.getElementById('cloud-canvas');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=0.95;
+
+const scene=new THREE.Scene();
+scene.fog=new THREE.FogExp2(0x04040e,.0055);
+
+const cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,2000);
+cam.position.set(0,30,100);
+cam.lookAt(0,10,0);
+
+// Sky
+const skyGeo=new THREE.SphereGeometry(900,32,16);
+const skyMat=new THREE.ShaderMaterial({
+  uniforms:{top:{value:new THREE.Color(0x010108)},mid:{value:new THREE.Color(0x0a0520)},horiz:{value:new THREE.Color(0x1a0c40)},peach:{value:new THREE.Color(0xc9a96e)}},
+  vertexShader:`varying vec3 vP;void main(){vP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform vec3 top,mid,horiz,peach;varying vec3 vP;void main(){float h=normalize(vP+vec3(0.,600.,0.)).y;vec3 c=mix(peach,horiz,smoothstep(0.,.1,h));c=mix(c,mid,smoothstep(.05,.45,h));c=mix(c,top,smoothstep(.3,1.,h));gl_FragColor=vec4(c,1.);}`,
+  side:THREE.BackSide
+});
+scene.add(new THREE.Mesh(skyGeo,skyMat));
+
+// Stars
+const sg=new THREE.BufferGeometry();
+const sv=[];
+for(let i=0;i<1800;i++){
+  const t=Math.random()*Math.PI*2,p=Math.acos(2*Math.random()-1),r=400+Math.random()*400;
+  sv.push(r*Math.sin(p)*Math.cos(t),r*Math.cos(p),r*Math.sin(p)*Math.sin(t));
+}
+sg.setAttribute('position',new THREE.Float32BufferAttribute(sv,3));
+scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:1.1,transparent:true,opacity:.5})));
+
+// Moon
+const moon=new THREE.Mesh(new THREE.SphereGeometry(12,18,18),new THREE.MeshBasicMaterial({color:0xfef3c7}));
+moon.position.set(-120,200,-500);scene.add(moon);
+const moonLight=new THREE.PointLight(0xfef3c7,.5,1200);
+moonLight.position.set(-120,200,-500);scene.add(moonLight);
+
+// Lights
+scene.add(new THREE.AmbientLight(0x1a1060,2.5));
+const dLight=new THREE.DirectionalLight(0xc9a96e,.4);dLight.position.set(1,1,.5);scene.add(dLight);
+
+// ── VOLUMETRIC CLOUDS ──
+function mkCloud(x,y,z,sc=1,op=.82){
+  const g=new THREE.Group();
+  const mats=[
+    new THREE.MeshLambertMaterial({color:0x1a1636,transparent:true,opacity:op*.95}),
+    new THREE.MeshLambertMaterial({color:0x221e42,transparent:true,opacity:op*.85}),
+    new THREE.MeshLambertMaterial({color:0x2a2050,transparent:true,opacity:op*.75}),
+  ];
+  // Many sphere clusters for volumetric look
+  const configs=[
+    [0,0,0,  5.5,3,4.5, 0],[3.5,-.5,1, 4.2,2.5,3.5,1],[-3.2,-.3,-1,3.8,2.2,3,2],
+    [1.5,2,0,3.5,2,2.8,0],[-1.5,1.8,.5,3,1.8,2.5,1],[2.8,1.2,-1,3.2,2,2.5,2],
+    [-2.5,1,.8,2.8,1.7,2.2,0],[0,2.8,0,2.5,1.5,2,1],[4.5,.5,-.5,3,1.8,2.5,2],
+    [-4,0,.3,2.8,1.6,2.2,0],[1,-1.5,.5,3.8,1.6,3,1],[-1,-1.2,-.5,3.2,1.4,2.5,2],
+  ];
+  configs.forEach(([cx,cy,cz,rx,ry,rz,mi])=>{
+    const s=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),mats[mi]);
+    s.scale.set(rx*sc,ry*sc,rz*sc);s.position.set(cx*sc,cy*sc,cz*sc);
+    s.castShadow=true;g.add(s);
+  });
+  g.position.set(x,y,z);scene.add(g);return g;
+}
+
+// Wide cloud field — camera will fly through
+const cloudData=[];
+// Layer 1 — ahead and sides (camera enters here)
+const positions=[
+  [0,25,0,1.4,.88],[40,18,10,1.1,.75],[-45,22,-5,1.3,.82],[80,30,-20,1,.7],
+  [-80,15,5,1.2,.8],[25,40,-10,1.5,.9],[-25,35,15,1.3,.85],[0,45,-30,1.6,.92],
+  [60,28,-40,1,.72],[-60,32,-35,1.2,.78],[110,20,-15,.9,.68],[-110,25,-20,.95,.7],
+  [150,35,-50,.85,.65],[-150,30,-45,.9,.67],[20,55,-60,1.7,.95],[-20,50,-55,1.4,.88],
+  [35,60,-70,1.6,.9],[-35,65,-65,1.5,.87],[0,70,-80,1.8,.98],[50,42,-80,1.2,.75],
+  [-50,48,-75,1.3,.8],[70,55,-90,1.1,.72],[-70,52,-88,1.15,.74],
+  // deep layers
+  [15,35,-110,1.3,.82],[-15,40,-115,1.4,.85],[0,50,-120,1.6,.9],
+  [40,45,-130,1.2,.78],[-40,48,-125,1.25,.8],
+];
+positions.forEach(([x,y,z,sc,op])=>cloudData.push({mesh:mkCloud(x,y,z,sc,op),oy:y,ox:x}));
+
+// ── CAMERA ANIMATION (fly through clouds) ──
+let camT=0;
+// Camera path: start far out, zoom in through clouds
+const camPath=[
+  {x:0,y:30,z:100, lx:0,ly:10,lz:0},   // start: looking in from far
+  {x:0,y:30,z:30,  lx:0,ly:25,lz:-20},  // entering cloud layer
+  {x:0,y:40,z:-10, lx:0,ly:40,lz:-60},  // inside clouds
+  {x:0,y:50,z:-60, lx:0,ly:50,lz:-100}, // deep inside
+  {x:0,y:55,z:-100,lx:0,ly:55,lz:-140}, // final reveal position
+];
+
+function lerp(a,b,t){return a+(b-a)*t;}
+function smoothStep(t){return t*t*(3-2*t);}
+function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
+
+// Ending section observer — trigger cloud animation when visible
+let cloudStarted=false,cloudT=0;
+const endObs=new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting&&!cloudStarted){
+    cloudStarted=true;
+    document.getElementById('endContent').classList.add('visible');
+    setTimeout(()=>{
+      document.getElementById('endContent').style.opacity='1';
+    },800);
+  }
+},{threshold:.2});
+endObs.observe(document.getElementById('ending'));
+
+let lastTime=0;
+function animate(time){
+  requestAnimationFrame(animate);
+  const dt=Math.min((time-lastTime)*.001,.05);lastTime=time;
+  const t=time*.001;
+
+  if(cloudStarted&&cloudT<1){
+    cloudT=Math.min(cloudT+dt*.04,1);
+  }
+
+  // Camera fly-through
+  const ct=cloudStarted?smoothStep(cloudT):0;
+  const seg=Math.min(Math.floor(ct*(camPath.length-1)),camPath.length-2);
+  const sf=ct*(camPath.length-1)-seg;
+  const p1=camPath[seg],p2=camPath[Math.min(seg+1,camPath.length-1)];
+  const cpx=lerp(p1.x,p2.x,sf)+(ct>.4?Math.sin(t*.18)*3:0);
+  const cpy=lerp(p1.y,p2.y,sf)+(ct>.4?Math.sin(t*.12)*1.5:0);
+  const cpz=lerp(p1.z,p2.z,sf);
+  cam.position.set(cpx,cpy,cpz);
+  cam.lookAt(lerp(p1.lx,p2.lx,sf),lerp(p1.ly,p2.ly,sf),lerp(p1.lz,p2.lz,sf));
+
+  // Cloud drift + gentle breathing
+  cloudData.forEach(({mesh,oy,ox},i)=>{
+    mesh.position.y=oy+Math.sin(t*.12+i*.8)*1.2;
+    mesh.position.x=ox+Math.sin(t*.08+i*.5)*.8;
+    mesh.rotation.y+=.00015;
+  });
+
+  // Stars twinkle
+  renderer.render(scene,cam);
+}
+animate(0);
+
+window.addEventListener('resize',()=>{
+  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
